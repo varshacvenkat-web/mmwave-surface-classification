@@ -1,0 +1,28 @@
+--- a/surface.c
++++ b/surface.c
+@@ -38,7 +38,15 @@
+ void CreateFeatureVector()
+ {
+     uint32_t i = 0;
+-    uint32_t *detMatrixData = gMmwMssMCB.detMatrix[0].data;
++    // FIXED (Dec 2): feed the model the SAME numbers the radar sends as its range profile
++    //   (TLV 302 = gMmwMssMCB.rangeProfile[0]), which is what all training data was recorded from.
++    //   TI's original read gMmwMssMCB.detMatrix[0].data[(bin) * numDopplerBins], but the detection
++    //   matrix is range x AZIMUTH (numRangeBins x azimuthFftSize, see dpc.c), so that picked single
++    //   cells of a range-azimuth heatmap instead of the range profile.
++    uint32_t *rangeProfileData = gMmwMssMCB.rangeProfile[0];
++    if (rangeProfileData == NULL) {
++        return;   // range profile not enabled: keep the previous input
++    }
+ 
+     // Open up the head of the circular buffer for the new frame of data.
+     // FIXED: shift the 4 most recent frames down by one frame slot:
+@@ -55,7 +63,7 @@
+     //        (TI's original started at NUM_FRAMES_OF_DATA * (NUM_RANGEBINS_TO_ENQUEUE - 1) - 1,
+     //         which writes past the end of the array and misaligns the frames).
+     for (i = 0; i < NUM_RANGEBINS_TO_ENQUEUE; i++) {
+-        inputVectorFloatTemp[(NUM_FRAMES_OF_DATA - 1) * NUM_RANGEBINS_TO_ENQUEUE + i] = (uint32_t) detMatrixData[(i + RANGEBIN_START) * gMmwMssMCB.numDopplerBins];
++        inputVectorFloatTemp[(NUM_FRAMES_OF_DATA - 1) * NUM_RANGEBINS_TO_ENQUEUE + i] = (float) rangeProfileData[i + RANGEBIN_START];
+     }
+ 
+     // Now interleave the frames
