@@ -2,6 +2,8 @@
 
 Hand-off package from the Fall 2026 Mcity / GEKOT Robotics project team.
 
+> **Brand new to this?** Start with **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)**. It goes from an unopened radar box to live classification, step by step: software installs, first power-on, building, flashing, mounting, and your first accuracy test.
+
 A TI **IWRL6432BOOST** 60 GHz radar, mounted on a wagon and pointed at the ground, tells **sidewalk from road live, on the radar chip itself**. A small neural network runs inside TI's surface-classification firmware, with no laptop in the loop. The laptop only displays and logs the results.
 
 **Status (Dec 2026):** the whole pipeline works end to end: record, train, compile, flash, and classify on the chip. On a night neither model trained on (Dec 7), on-chip accuracy was:
@@ -71,6 +73,7 @@ Labels: **sidewalk = 0, road = 1**. Trained in PyTorch with Adam and binary cros
 
 | Path | What it is |
 |---|---|
+| `docs/GETTING_STARTED.md` | **Start here if you're new:** full setup from an unopened board to a live accuracy test. |
 | `firmware/surface.c` | **Fixed** model-input code for TI's surface-classification firmware. Drop it into the CCS project. See [section 6](#6-the-two-firmware-bugs-we-fixed). |
 | `firmware/input_buffer_fix.patch` | Diff of the second firmware fix, the wrong input buffer. |
 | `models/v2_27deg_from_vertical/` | **Recommended model.** `model/` = 5 C files for CCS; `my_Linear_model.onnx` = the same model for the laptop. |
